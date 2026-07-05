@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>防城港市教育局 中考成绩查询</title>
+<style>
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+html{
+    scroll-behavior: smooth;
+}
+body{
+    width: 100vw;
+    min-height: 100vh;
+    overflow-x: hidden;
+    font-family: "微软雅黑", "Microsoft YaHei", Arial, sans-serif;
+    background:
+        radial-gradient(circle at 12% 8%, rgba(255,255,255,0.78), transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(170,215,255,0.95), transparent 32%),
+        linear-gradient(180deg, #f7fbff 0%, #e8f4ff 45%, #f5faff 100%);
+    color: #1f2d3d;
+    line-height: 1.6;
+}
+
+header{
+    width: 100%;
+    padding: 18px 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(210, 235, 255, 0.04);
+    backdrop-filter: blur(55px) saturate(230%) contrast(155%);
+    -webkit-backdrop-filter: blur(55px) saturate(230%) contrast(155%);
+    border-bottom: 1px solid rgba(30,125,240,0.55);
+    box-shadow: 0 2px 12px rgba(20,110,220,0.12);
+    position: fixed;
+    top: 0;
+    z-index: 999;
+}
+
+.header-left{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-left h2{
+    color: #084099;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.header-right{
+    display: flex;
+    gap: 45px;
+}
+
+.header-right a{
+    color: #1f4480;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 8px 0;
+    position: relative;
+    transition: color 0.3s ease;
+}
+
+.header-right a::after{
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #156acc, #509fff);
+    transition: width 0.45s ease;
+}
+
+.header-right a:hover{
+    color: #156acc;
+}
+
+.header-right a:hover::after{
+    width: 100%;
+}
+
+.page{
+    width: 100%;
+    min-height: 100vh;
+    display: none !important;
+    justify-content: center;
+    align-items: center;
+    padding: 100px 20px 60px;
+}
+.page.active{
+    display: flex !important;
+}
+
+.query-page{
+    display: flex;
+}
+
+.query-container{
+    width: 560px;
+    padding: 50px 45px;
+    background: rgba(255,255,255,0.14);
+    backdrop-filter: blur(35px) saturate(190%) contrast(140%);
+    -webkit-backdrop-filter: blur(35px) saturate(190%) contrast(140%);
+    border: 1px solid rgba(25,120,235,0.75);
+    border-radius: 28px;
+    box-shadow:
+        0 10px 45px rgba(20,110,220,0.22),
+        inset 0 1px 0 rgba(255,255,255,0.85),
+        inset 0 -1px 0 rgba(20,110,220,0.12);
+    position: relative;
+    overflow: hidden;
+}
+
+.query-container::before{
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 16% 12%, rgba(255,255,255,0.55), transparent 38%),
+        radial-gradient(circle at 84% 8%, rgba(150,205,255,0.55), transparent 42%);
+    opacity: 0.75;
+    pointer-events: none;
+}
+
+.query-title{
+    text-align: center;
+    margin-bottom: 38px;
+    position: relative;
+    z-index: 2;
+}
+
+.query-title h1{
+    color: #084099;
+    font-size: 28px;
+    margin-bottom: 10px;
+    font-weight: 800;
+}
+
+.query-title p{
+    color: #4a6890;
+    font-size: 14px;
+}
+
+.input-wrap{
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 2;
+}
+
+.input-wrap label{
+    display: block;
+    color: #1f4480;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.glass-input{
+    width: 100%;
+    padding: 16px 18px;
+    background: rgba(245,250,255,0.22);
+    backdrop-filter: blur(32px) saturate(220%) contrast(145%);
+    -webkit-backdrop-filter: blur(32px) saturate(220%) contrast(145%);
+    border: 1px solid rgba(25,120,235,0.45);
+    border-radius: 16px;
+    outline: none;
+    color: #1f2d3d;
+    font-size: 16px;
+    transition: all 0.35s ease;
+}
+
+.glass-input:focus{
+    border-color: rgba(22,110,225,0.65);
+    background: rgba(255,255,255,0.28);
+    box-shadow:
+        0 0 0 3px rgba(22,110,225,0.15),
+        0 8px 25px rgba(22,110,225,0.16),
+        inset 0 1px 0 rgba(255,255,255,0.9);
+}
+
+.glass-input::placeholder{
+    color: #6486b5;
+}
+
+.submit-btn{
+    width: 100%;
+    margin-top: 18px;
+    padding: 17px;
+    border-radius: 16px;
+    border: 1px solid rgba(25,120,235,0.5);
+    background: linear-gradient(135deg, rgba(15,90,200,0.92), rgba(40,140,255,0.92));
+    backdrop-filter: blur(18px) saturate(150%) contrast(115%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%) contrast(115%);
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.35s ease;
+    position: relative;
+    z-index: 99;
+    pointer-events: auto;
+}
+
+.submit-btn:hover{
+    transform: translateY(-3px);
+    background: linear-gradient(135deg, rgba(10,75,180,0.96), rgba(35,125,245,0.96));
+    box-shadow:
+        0 10px 30px rgba(22,110,225,0.28),
+        inset 0 1px 0 rgba(255,255,255,0.35);
+}
+
+.submit-btn:active{
+    transform: translateY(1px);
+}
+
+.notice{
+    margin-top: 22px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.10);
+    backdrop-filter: blur(35px) saturate(200%) contrast(145%);
+    -webkit-backdrop-filter: blur(35px) saturate(200%) contrast(145%);
+    border: 1px solid rgba(22,110,225,0.15);
+    color: #4a6890;
+    font-size: 13px;
+    line-height: 1.8;
+    position: relative;
+    z-index: 2;
+}
+
+.result-page{
+    align-items: center;
+    justify-content: center;
+}
+.result-box{
+    width: 560px;
+    padding: 50px 45px;
+    background: rgba(255,255,255,0.22);
+    backdrop-filter: blur(32px) saturate(180%) contrast(130%);
+    -webkit-backdrop-filter: blur(32px) saturate(180%) contrast(130%);
+    border: 1px solid rgba(25,120,235,0.75);
+    border-radius: 28px;
+    text-align: center;
+    box-shadow:
+        0 10px 45px rgba(20,110,220,0.22),
+        inset 0 1px 0 rgba(255,255,255,0.85);
+}
+.result-box h2{
+    color: #084099;
+    margin-bottom: 30px;
+    font-size: 26px;
+}
+.score-item{
+    padding: 16px 0;
+    margin: 15px 0;
+    border-bottom: 1px solid rgba(22,110,225,0.06);
+    color: #1f4480;
+    font-size: 18px;
+}
+.back-btn{
+    margin-top: 30px;
+    padding: 14px 40px;
+    border-radius: 16px;
+    border: 1px solid rgba(25,120,235,0.4);
+    background: rgba(22,110,225,0.18);
+    backdrop-filter: blur(25px) saturate(170%);
+    -webkit-backdrop-filter: blur(25px) saturate(170%);
+    color: #156acc;
+    font-size: 16px;
+    cursor: pointer;
+    position: relative;
+    z-index:99;
+}
+.back-btn:hover{
+    background: rgba(22,110,225,0.28);
+}
+
+.info-section{
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto 60px;
+    padding: 0 40px;
+}
+
+.info-card{
+    margin-bottom: 28px;
+    padding: 38px 32px;
+    background: rgba(255,255,255,0.22);
+    backdrop-filter: blur(32px) saturate(180%) contrast(130%);
+    -webkit-backdrop-filter: blur(32px) saturate(180%) contrast(130%);
+    border: 1px solid rgba(25,120,235,0.75);
+    border-radius: 22px;
+    box-shadow: 0 8px 35px rgba(20,110,220,0.18);
+}
+
+.info-card h3{
+    color: #084099;
+    font-size: 22px;
+    margin-bottom: 18px;
+    font-weight: 700;
+}
+
+.info-card p{
+    color: #4a6890;
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+.info-list{
+    list-style: none;
+}
+
+.info-list li{
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(22,110,225,0.06);
+    color: #1f4480;
+    font-size: 15px;
+}
+
+.info-list li:last-child{
+    border-bottom: none;
+}
+
+.tag{
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(22,110,225,0.18);
+    color: #156acc;
+    font-size: 12px;
+    font-weight: 600;
+    margin-right: 10px;
+}
+
+footer{
+    width: 100%;
+    padding: 45px 20px;
+    text-align: center;
+    background: rgba(255,255,255,0.22);
+    backdrop-filter: blur(32px) saturate(180%) contrast(130%);
+    -webkit-backdrop-filter: blur(32px) saturate(180%) contrast(130%);
+    border-top: 1px solid rgba(25,120,235,0.75);
+    margin-top: 40px;
+}
+
+footer p{
+    color: #4a6890;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+@media(max-width:900px){
+    header{
+        padding: 15px 20px;
+    }
+    .header-right{
+        display: none;
+    }
+    .query-container,.result-box{
+        width: 92%;
+        padding: 35px 30px;
+    }
+    .info-section{
+        padding: 0 20px;
+    }
+}
+</style>
+</head>
+<body>
+<header>
+    <div class="header-left">
+        <h2>防城港市教育局</h2>
+    </div>
+    <div class="header-right">
+        <a href="#home">首页</a>
+        <a href="#notice">公告通知</a>
+        <a href="#query">成绩查询</a>
+        <a href="#policy">中考政策</a>
+        <a href="#contact">联系我们</a>
+    </div>
+</header>
+
+<section class="page query-page active" id="home">
+    <div class="query-container" id="query">
+        <div class="query-title">
+            <h1>初中学业水平生地考试成绩查询</h1>
+            <p>数据来源：防城港市教育局官方数据库</p>
+        </div>
+
+        <div class="input-wrap">
+            <label>考生姓名</label>
+            <input class="glass-input" id="nameInput" placeholder="请输入考生姓名">
+        </div>
+
+        <div class="input-wrap">
+            <label>准考证号码</label>
+            <input class="glass-input" id="idInput" placeholder="请输入10位准考证号">
+        </div>
+        <button type="button" class="submit-btn" onclick="switchResultPage()">查询成绩</button>
+
+        <div class="notice">
+            <strong>温馨提示：</strong>请仔细核对姓名和准考证号后再提交。如遇查询失败，请检查网络连接或稍后重试。
+        </div>
+    </div>
+</section>
+
+<section class="page result-page">
+    <div class="result-box">
+        <h2>考生生地考试成绩详情</h2>
+        <div class="score-item">考生姓名：<span id="resName"></span></div>
+        <div class="score-item">准考证号：<span id="resId"></span></div>
+        <div class="score-item">地理成绩：<span id="geoScore"></span></div>
+        <div class="score-item">生物成绩：<span id="bioScore"></span></div>
+        <button type="button" class="back-btn" onclick="backQueryPage()">返回查询页面</button>
+    </div>
+</section>
+
+<div class="info-section" id="notice">
+    <div class="info-card">
+        <h3>公告通知</h3>
+        <ul class="info-list">
+            <li><span class="tag">公告</span>2026年初中学业水平生地考试成绩查询通道开通</li>
+            <li><span class="tag">时间</span>成绩查询时间：2026年7月12日 09:00 起</li>
+            <li><span class="tag">说明</span>查询结果仅供参考，最终以官方书面通知为准</li>
+            <li><span class="tag">服务</span>如遇系统繁忙，可错开高峰时段再次尝试</li>
+        </ul>
+    </div>
+
+    <div class="info-card" id="policy">
+        <h3>中考政策信息</h3>
+        <ul class="info-list">
+            <li><span class="tag">政策</span>初中学业水平考试成绩纳入高中阶段学校招生录取参考</li>
+            <li><span class="tag">科目</span>本次查询科目为地理、生物两科</li>
+            <li><span class="tag">规则</span>成绩查询须填写本人真实姓名与准考证号</li>
+            <li><span class="tag">咨询</span>相关问题可向学校或当地教育招生考试部门咨询</li>
+        </ul>
+    </div>
+
+    <div class="info-card" id="contact">
+        <h3>联系方式</h3>
+        <p>咨询电话：0770-12345678</p>
+        <p>服务时间：工作日 09:00-12:00，14:30-17:30</p>
+        <p>联系地址：广西防城港市港口区XX路XX号</p>
+    </div>
+</div>
+
+<footer>
+    <p>防城港市教育局版权所有 © 2026</p>
+    <p>主办单位：防城港市教育局 | 技术支持：教育信息中心</p>
+</footer>
+
+<script>
+function getRandomScore(){
+    return Math.floor(Math.random() * (50 - 20 + 1)) + 20;
+}
+
+function switchResultPage(){
+    let userName = document.getElementById("nameInput").value.trim();
+    let userCard = document.getElementById("idInput").value.trim();
+
+    if(userName === "" || userCard === ""){
+        alert("请完整填写考生姓名和准考证号码");
+        return;
+    }
+
+    document.getElementById("resName").innerText = userName;
+    document.getElementById("resId").innerText = userCard;
+    document.getElementById("geoScore").innerText = getRandomScore();
+    document.getElementById("bioScore").innerText = getRandomScore();
+
+    document.querySelector(".query-page").classList.remove("active");
+    document.querySelector(".result-page").classList.add("active");
+    // 切换成绩页自动回到顶部
+    window.scrollTo({top:0,left:0,behavior:'smooth'});
+}
+
+function backQueryPage(){
+    document.querySelector(".result-page").classList.remove("active");
+    document.querySelector(".query-page").classList.add("active");
+    // 返回查询页自动回到顶部
+    window.scrollTo({top:0,left:0,behavior:'smooth'});
+}
+</script>
+
+</body>
+</html>
